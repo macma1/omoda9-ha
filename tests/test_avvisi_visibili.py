@@ -256,6 +256,7 @@ async def test_una_conferma_arrivata_mentre_il_comando_e_in_volo(hass, integrazi
     coord = _coordinator(hass, integrazione_avviata)
     _prepara(coord, cloud)
     await coord.async_send_command("clima_on", {"times": "30"})     # comando 1: con avviso
+    await hass.async_block_till_done()
     assert AVVISO_DURATA in coord.data["cmd_status"]
 
     visto = {}
