@@ -40,7 +40,7 @@ energy feature. Fixes have gone both ways between the two repos after that: I po
 parts of Rino's work into the fork, and some of mine went back upstream too. Car: Omoda E5,
 Region: UK
 
-**@macma1** — Polish translations and small improvements.
+**@macma1** — Polish translations and small improvements. Field-tested on an Omoda 9 SHS (BEV), Poland.
 
 **@Sisku** — reported the PIN login bug on issue #4 (phone login always failing with the
 vehicle-control-PIN error even with the correct PIN; found that email login works around it).
