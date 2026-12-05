@@ -217,6 +217,7 @@ async def test_gli_avvisi_non_si_trascinano_sul_comando_successivo(hass, integra
     _prepara(coord, cloud)
 
     await coord.async_send_command("clima_on", {"times": "30"})
+    await hass.async_block_till_done()
     assert AVVISO_DURATA in coord.data["cmd_status"]
 
     await coord.async_send_command("clima_on", {"times": "10"})   # durata ammessa: nulla da dire

@@ -97,7 +97,10 @@ async def test_an_omoda9_vehicle_moves_whole(hass, migration, registries):
     assert battery.device_id == device.id, "a new device id breaks every device automation"
     moved_device = devices.async_get(device.id)
     assert (DOMAIN, FX.VIN) in moved_device.identifiers
-    assert moved_device.config_entry_id == entry.entry_id
+    if hasattr(moved_device, "config_entry_id"):
+        assert moved_device.config_entry_id == entry.entry_id
+    else:
+        assert moved_device.config_entries == {entry.entry_id}
 
 
 async def test_moved_entities_come_back_enabled(hass, migration, registries):
