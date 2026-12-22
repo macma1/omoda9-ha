@@ -18,6 +18,8 @@ dell'integrazione: aggiorna da **HACS → Omoda 9 / Jaecoo → Aggiorna**.
 
 ### 🇮🇹 Italiano
 
+- **Il pulsante di aggiornamento del piano sincronizza anche durata e orario.** Dopo la lettura del piano dalla nuvola, `number.chery_connect_charge_duration` e `time.chery_connect_charge_start_time` ricevono i valori del primo piano, convertendo l'orario nel fuso locale di Home Assistant. Una nuova lettura sostituisce i valori locali; le modifiche manuali restano finché non arriva un nuovo snapshot. Quando si imposta `switch.chery_connect_scheduled_charging` su On o Off, il piano inviato usa questi valori aggiornati. Durata non valida o non espressa in ore intere viene ignorata.
+
 - **I giorni della partenza programmata sono visibili in una propria entità.** Il nuovo sensore mostra i giorni della settimana configurati, applicando anche lo spostamento del giorno quando la conversione dell'ora passa la mezzanotte. Riusa i dati già letti: nessuna chiamata API aggiuntiva. Lo stato esistente dell'orario resta invariato.
 
 - **È disponibile un pulsante per leggere il programma di ricarica dall'app ufficiale.** Ogni pressione esegue un solo aggiornamento esplicito, senza polling e senza inviare il comando di risveglio all'auto; lo stato e gli attributi dello switch di ricarica programmata si aggiornano con la risposta.
@@ -31,6 +33,8 @@ dell'integrazione: aggiorna da **HACS → Omoda 9 / Jaecoo → Aggiorna**.
 - **La ricarica programmata accesa da qui non torna più su Off dopo 15 minuti.** Su alcune auto il piano attivato da Home Assistant non torna in telemetria; scaduta l'attesa, l'interruttore ricadeva sul piano di prima del comando e mostrava Off con la ricarica programmata attiva sull'auto e nell'app. Ora l'interruttore tiene l'ultimo valore consegnato all'auto finché l'auto non comunica un piano nuovo. Un piano attivato dall'app ufficiale resta invisibile, perché l'auto non lo invia. *Fixes #49.*
 
 ### 🇬🇧 English
+
+- **The schedule refresh button also synchronizes duration and start time.** After reading the plan from the cloud, `number.chery_connect_charge_duration` and `time.chery_connect_charge_start_time` receive the first plan's values, with the start time converted to Home Assistant's local time. A new read replaces the local values; manual changes remain until another new snapshot arrives. When `switch.chery_connect_scheduled_charging` is turned On or Off, the sent plan uses those current values. Invalid duration or duration that is not a whole number of hours is ignored.
 
 - **Scheduled departure weekdays now have their own entity.** The new sensor shows the configured weekdays and shifts them when local-time conversion crosses midnight. It reuses the data already read, adds no API calls, and leaves the existing time sensor state unchanged.
 
