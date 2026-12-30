@@ -401,8 +401,10 @@ _RT_SENSORS: list[_RtSpec] = [
     # On the Jaecoo 7 PHEV it is a PERCENTAGE (#3): 100 on a full 66 L tank, and 81 matched
     # 919 km at 5.8 L/100 km within 0.3 %. Two owners confirm it. Other models keep litres
     # until somebody measures them.
+    # Omoda 9 SHS PHEV reports oilSurplus as a percentage.
     _RtSpec("carburante_residuo", "Carburante residuo", "oilSurplus",
-            None, "L", MEAS, "mdi:fuel", unit_by_model=(("jaecoo 7", PERCENTAGE),)),
+            None, "L", MEAS, "mdi:fuel",
+            unit_by_model=(("omoda 9", PERCENTAGE), ("jaecoo 7", PERCENTAGE))),
     # ── P2 · batteria alta tensione (valide SOLO ad auto in marcia/ricarica) ──
     # Da ferma l'auto manda 0 V / -1000 A = segnaposto "HV spenta", non letture reali:
     # marcati invalidi → il sensore tiene l'ultimo valore noto invece di azzerarsi.

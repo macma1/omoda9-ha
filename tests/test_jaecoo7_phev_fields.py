@@ -1,4 +1,4 @@
-"""Two realtime fields that mean something else on a Jaecoo 7 PHEV than their name suggests.
+"""Realtime fields that need model-specific units or interpretations.
 
 Why these are pinned. Both were reported by two owners each, with numbers that check out against
 the car's own display (#3, #64), and both are silent errors: a sensor that shows 81 L in a 66 L
@@ -20,15 +20,18 @@ def _spec(sensor_module, suffix):
     return next(spec for spec in sensor_module._RT_SENSORS if spec.suffix == suffix)
 
 
-@pytest.mark.parametrize("model", ["Jaecoo 7", "JAECOO 7", "Jaecoo 7 Shs", "  jaecoo 7 phev "])
-def test_fuel_left_is_a_percentage_on_a_jaecoo_7(sensor_module, model):
-    """100 on a full 66 L tank: the field is a percentage there, whatever the spelling of the model."""
+@pytest.mark.parametrize("model", [
+    "Omoda 9", "OMODA 9", "  omoda 9 shs ",
+    "Jaecoo 7", "JAECOO 7", "Jaecoo 7 Shs", "  jaecoo 7 phev ",
+])
+def test_fuel_left_is_a_percentage_on_supported_phev_models(sensor_module, model):
+    """A full tank can report 100; the field is a percentage on these models."""
     from homeassistant.const import PERCENTAGE
 
     assert sensor_module._unit_for_model(_spec(sensor_module, "carburante_residuo"), model) == PERCENTAGE
 
 
-@pytest.mark.parametrize("model", ["Omoda 9", "Omoda 5Ev", "Jaecoo 5", None, ""])
+@pytest.mark.parametrize("model", ["Omoda 5Ev", "Jaecoo 5", None, ""])
 def test_fuel_left_stays_in_litres_everywhere_else(sensor_module, model):
     """Fail open: a model nobody has measured keeps the unit it always had, including an unread identity."""
     assert sensor_module._unit_for_model(_spec(sensor_module, "carburante_residuo"), model) == "L"
