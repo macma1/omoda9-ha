@@ -10,9 +10,12 @@ that no test here can answer.
 """
 from __future__ import annotations
 
+import json
+
 import pytest
 from homeassistant.components.cover import CoverEntityFeature
 
+import fixtures as FX
 from custom_components.chery_connect import coordinator as coord_mod
 from custom_components.chery_connect.const import COMMANDS_AS_RICH_ENTITY
 
@@ -66,3 +69,45 @@ async def test_sunroof_cover_keeps_only_open_and_close(hass, integrazione_avviat
     await hass.services.async_call("cover", "close_cover", {"entity_id": SUNROOF},
                                    blocking=True)
     assert sent == ["tetto_chiudi"], "closing from the vent position is the ordinary close"
+
+
+async def test_tilted_sunroof_is_open_and_can_be_closed(hass, integrazione_avviata, sent):
+    coord = hass.data["chery_connect"][integrazione_avviata.entry_id]
+    _send_telemetry(coord, sunroofState="0", sunroofMoveState="1")
+    await hass.async_block_till_done()
+
+    assert hass.states.get(SUNROOF).state == "open"
+
+    await hass.services.async_call("cover", "close_cover", {"entity_id": SUNROOF},
+                                   blocking=True)
+    assert sent == ["tetto_chiudi"]
+
+
+@pytest.mark.parametrize(
+    ("sunroof_state", "movement_state", "expected"),
+    [
+        ("0", "2", "closed"),
+        ("0", "9", "closed"),
+        ("1", "2", "open"),
+    ],
+)
+async def test_sunroof_movement_state_and_fallback(
+    hass, integrazione_avviata, sunroof_state, movement_state, expected,
+):
+    coord = hass.data["chery_connect"][integrazione_avviata.entry_id]
+    _send_telemetry(
+        coord, sunroofState=sunroof_state, sunroofMoveState=movement_state,
+    )
+    await hass.async_block_till_done()
+
+    assert hass.states.get(SUNROOF).state == expected
+
+
+def _send_telemetry(coordinator, **overrides) -> None:
+    coordinator._on_car_message(None, None, _Msg(FX.telemetry_5a02(**overrides)))
+
+
+class _Msg:
+    def __init__(self, payload: dict) -> None:
+        self.payload = json.dumps(payload).encode()
+        self.topic = "app/1/test/account/msgCenter/msg"
